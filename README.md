@@ -3,6 +3,32 @@
 記事の Markdown を、公開ページに近い見た目の HTML にするツールです。目次・サムネイル・タイトル・本文だけを出します。
 Node 20.11 以上があれば動きます。
 
+![サンプル記事のプレビュー](docs/preview-light.png)
+
+## 表示の例
+
+[examples/sample-article](examples/sample-article) のサンプル記事をプレビューした画面です。
+
+図・数式・表も、公開ページに近い見た目で確認できます。左の目次は、読んでいる場所に合わせて切り替わります。
+
+![図・数式・表の表示](docs/preview-body.png)
+
+右上のボタンで、ダークモードとライトモードを切り替えられます。スマートフォンの幅でも確認できます。
+
+| ダークモード | スマートフォン |
+| --- | --- |
+| <img src="docs/preview-dark.png" alt="ダークモードの表示" width="640"> | <img src="docs/preview-mobile.png" alt="スマートフォンの表示" width="200"> |
+
+手元で試すときは、クローンしてから実行します。
+
+```
+git clone https://github.com/ShuntaToda/devio-local-preview
+cd devio-local-preview
+node dist/preview.mjs examples/sample-article preview
+```
+
+できた `preview/index.html` をブラウザで開くと、同じ画面が出ます。
+
 ## 使い方
 
 ```

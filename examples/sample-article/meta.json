@@ -1,0 +1,9 @@
+{
+  "title": "Markdownで書いた記事を、公開前に手元で確認してみた",
+  "slug": "sample-article",
+  "excerpt": "DevIO ローカルプレビューの表示を確認するためのサンプル記事です。",
+  "tags": ["サンプル", "Markdown"],
+  "thumbnail": "images/thumbnail.png",
+  "author": "サンプル太郎",
+  "date": "2026.12.27"
+}
