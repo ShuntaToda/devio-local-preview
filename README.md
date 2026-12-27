@@ -28,7 +28,7 @@ npx github:ShuntaToda/devio-local-preview <記事ディレクトリ> <出力デ�
 
 このツールは表示を確認するだけで、記事の投稿や公開はしません。
 
-実行する環境から `github.com` と `embed.zenn.studio` (リンクカードの内容) につながる必要があります。リンク先のサイトにつながらないと、カードのアイコンだけが出ません。Mermaid と数式は、開いたブラウザから `cdn.jsdelivr.net` につながると描かれます。
+実行する環境から `github.com`、`registry.npmjs.org`、`embed.zenn.studio` (リンクカードの内容) につながる必要があります。リンク先のサイトにつながらないと、カードのアイコンだけが出ません。Mermaid と数式は、開いたブラウザから `cdn.jsdelivr.net` につながると描かれます。
 
 ## 記事ディレクトリ
 
