@@ -38208,7 +38208,7 @@ div.thumbnail { display: grid; place-items: center; background: var(--code); }
 }
 .frame { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 160px; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; text-align: center; overflow-wrap: anywhere; }
 .frame.wide { aspect-ratio: 16 / 9; }
-.mermaid { display: block; margin: 1.5rem 0; overflow-x: auto; text-align: center; white-space: pre-wrap; background: #fff; color: rgb(12 10 9); }
+.mermaid { display: block; margin: 1.5rem 0; overflow-x: auto; text-align: center; white-space: pre-wrap; }
 .mermaid svg { display: inline-block; max-width: 100%; height: auto; }
 .missing { display: block; padding: 24px; border: 2px dashed #ef4444; color: #ef4444; text-align: center; font-size: 14px; }
 `;
@@ -38277,20 +38277,34 @@ var page_default = `// \u914D\u8272\u306E\u5207\u308A\u66FF\u3048\u3001\u76EE\u6
 		script.src = src; script.onload = resolve; script.onerror = () => reject(new Error(src))
 		document.head.append(script)
 	})
-	const charts = document.querySelectorAll('.mermaid')
-	if (charts.length) load('https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js').then(() => {
-		mermaid.initialize({ startOnLoad: false })
-		return mermaid.run({ nodes: charts })
+	// \u516C\u958B\u30DA\u30FC\u30B8\u306E\u56F3\u306F Zenn \u306E\u57CB\u3081\u8FBC\u307F\u304C\u63CF\u3044\u3066\u3044\u308B\u3002\u30D0\u30FC\u30B8\u30E7\u30F3\u3068\u8A2D\u5B9A\u306F\u305D\u308C\u306B\u5408\u308F\u305B\u308B
+	const charts = [...document.querySelectorAll('.mermaid')]
+	if (charts.length) load('https://cdn.jsdelivr.net/npm/mermaid@11.14.0/dist/mermaid.min.js').then(() => {
+		const sources = charts.map((chart) => chart.textContent)
+		let drawn
+		let queue = Promise.resolve()
+		const draw = async () => {
+			const theme = root.dataset.theme === 'dark' ? 'dark' : 'default'
+			if (theme === drawn) return
+			drawn = theme
+			charts.forEach((chart, index) => { chart.textContent = sources[index]; chart.removeAttribute('data-processed') })
+			mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme, flowchart: { useMaxWidth: true, htmlLabels: false } })
+			await mermaid.run({ nodes: charts, suppressErrors: true })
+		}
+		const request = () => { queue = queue.then(draw).catch(console.error) }
+		new MutationObserver(request).observe(root, { attributeFilter: ['data-theme'] })
+		request()
 	}).catch(console.error)
 	const formulas = document.querySelectorAll('embed-katex')
 	if (formulas.length) {
+		// \u516C\u958B\u30DA\u30FC\u30B8\u306F\u30D0\u30FC\u30B8\u30E7\u30F3\u3092\u6307\u5B9A\u305B\u305A\u3001\u305D\u306E\u6642\u70B9\u306E\u6700\u65B0\u7248\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u308B
 		const style = document.createElement('link')
-		style.rel = 'stylesheet'; style.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'
+		style.rel = 'stylesheet'; style.href = 'https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css'
 		document.head.append(style)
-		load('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js').then(() => {
+		load('https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js').then(() => {
 			for (const formula of formulas) {
 				const inner = formula.firstElementChild ?? formula
-				katex.render(inner.textContent, inner, { displayMode: formula.hasAttribute('display-mode'), throwOnError: false })
+				katex.render(inner.textContent, inner, { macros: { '\\\\RR': '\\\\mathbb{R}' }, displayMode: formula.hasAttribute('display-mode'), throwOnError: false })
 			}
 		}).catch(console.error)
 	}
@@ -38430,7 +38444,7 @@ var decode = (text2) => {
   );
 }, staticEmbed = (iframe) => {
   let src = String(iframe.properties.src ?? ""), kind = src.match(/^https:\/\/embed\.zenn\.studio\/([\w-]+)/)?.[1], content2 = decode(String(iframe.properties.dataContent ?? ""));
-  if (kind === "mermaid") return element3("span", { className: ["mermaid"] }, content2);
+  if (kind === "mermaid" && (content2.length > 4e3 && warnings.add(`Mermaid \u306E\u56F3\u304C 4000 \u6587\u5B57\u3092\u8D85\u3048\u3066\u3044\u307E\u3059\u3002\u516C\u958B\u30DA\u30FC\u30B8\u3067\u306F\u8868\u793A\u3055\u308C\u307E\u305B\u3093: ${content2.slice(0, 40)}\u2026`), (content2.match(/&/g) ?? []).length > 10 && warnings.add(`Mermaid \u306E\u56F3\u306E & \u304C 10 \u500B\u3092\u8D85\u3048\u3066\u3044\u307E\u3059\u3002\u516C\u958B\u30DA\u30FC\u30B8\u3067\u306F\u8868\u793A\u3055\u308C\u307E\u305B\u3093: ${content2.slice(0, 40)}\u2026`)), kind === "mermaid") return element3("span", { className: ["mermaid"] }, content2);
   let url = content2 || src, host = URL.canParse(url) ? new URL(url).host : url, link = { href: url, title: decode(url), target: "_blank", rel: ["noreferrer"] };
   if (kind === "card" || kind === "github") {
     let repository = url.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/?$/)?.[1];

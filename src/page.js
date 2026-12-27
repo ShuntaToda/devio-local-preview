@@ -61,20 +61,34 @@
 		script.src = src; script.onload = resolve; script.onerror = () => reject(new Error(src))
 		document.head.append(script)
 	})
-	const charts = document.querySelectorAll('.mermaid')
-	if (charts.length) load('https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js').then(() => {
-		mermaid.initialize({ startOnLoad: false })
-		return mermaid.run({ nodes: charts })
+	// 公開ページの図は Zenn の埋め込みが描いている。バージョンと設定はそれに合わせる
+	const charts = [...document.querySelectorAll('.mermaid')]
+	if (charts.length) load('https://cdn.jsdelivr.net/npm/mermaid@11.14.0/dist/mermaid.min.js').then(() => {
+		const sources = charts.map((chart) => chart.textContent)
+		let drawn
+		let queue = Promise.resolve()
+		const draw = async () => {
+			const theme = root.dataset.theme === 'dark' ? 'dark' : 'default'
+			if (theme === drawn) return
+			drawn = theme
+			charts.forEach((chart, index) => { chart.textContent = sources[index]; chart.removeAttribute('data-processed') })
+			mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme, flowchart: { useMaxWidth: true, htmlLabels: false } })
+			await mermaid.run({ nodes: charts, suppressErrors: true })
+		}
+		const request = () => { queue = queue.then(draw).catch(console.error) }
+		new MutationObserver(request).observe(root, { attributeFilter: ['data-theme'] })
+		request()
 	}).catch(console.error)
 	const formulas = document.querySelectorAll('embed-katex')
 	if (formulas.length) {
+		// 公開ページはバージョンを指定せず、その時点の最新版を読み込んでいる
 		const style = document.createElement('link')
-		style.rel = 'stylesheet'; style.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'
+		style.rel = 'stylesheet'; style.href = 'https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css'
 		document.head.append(style)
-		load('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js').then(() => {
+		load('https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js').then(() => {
 			for (const formula of formulas) {
 				const inner = formula.firstElementChild ?? formula
-				katex.render(inner.textContent, inner, { displayMode: formula.hasAttribute('display-mode'), throwOnError: false })
+				katex.render(inner.textContent, inner, { macros: { '\\RR': '\\mathbb{R}' }, displayMode: formula.hasAttribute('display-mode'), throwOnError: false })
 			}
 		}).catch(console.error)
 	}

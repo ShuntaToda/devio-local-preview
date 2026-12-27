@@ -183,6 +183,11 @@ const staticEmbed = (iframe) => {
 	const src = String(iframe.properties.src ?? '')
 	const kind = src.match(/^https:\/\/embed\.zenn\.studio\/([\w-]+)/)?.[1]
 	const content = decode(String(iframe.properties.dataContent ?? ''))
+	if (kind === 'mermaid') {
+		// 公開ページは、この上限を超えた図を描かずにエラーを出す
+		if (content.length > 4000) warnings.add(`Mermaid の図が 4000 文字を超えています。公開ページでは表示されません: ${content.slice(0, 40)}…`)
+		if ((content.match(/&/g) ?? []).length > 10) warnings.add(`Mermaid の図の & が 10 個を超えています。公開ページでは表示されません: ${content.slice(0, 40)}…`)
+	}
 	if (kind === 'mermaid') return element('span', { className: ['mermaid'] }, content)
 	const url = content || src
 	const host = URL.canParse(url) ? new URL(url).host : url
